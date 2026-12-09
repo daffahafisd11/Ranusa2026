@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#F3ECE0"/>
+  <circle cx="400" cy="255" r="155" fill="#B47A45" fill-opacity="0.16"/>
+  <ellipse cx="400" cy="310" rx="150" ry="42" fill="#596747" fill-opacity="0.25"/>
+  <path d="M265 280 C265 355 535 355 535 280 Z" fill="#596747"/>
+  <path d="M350 220 Q365 180 350 150 M400 210 Q415 170 400 135 M450 220 Q465 180 450 150" stroke="#B47A45" stroke-width="5" stroke-linecap="round"/>
+  <text x="400" y="438" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#252820" letter-spacing="3">KULINER NUSANTARA</text>
+</svg>

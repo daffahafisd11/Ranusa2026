@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#EDE5D4"/>
+  <path d="M0 390 Q200 330 400 380 T800 350 L800 540 L0 540 Z" fill="#596747" fill-opacity="0.22"/>
+  <rect x="210" y="130" width="380" height="270" rx="20" fill="#F5F0E5" stroke="#B47A45" stroke-width="2"/>
+  <path d="M270 250 C310 180 390 180 430 250 C470 320 510 210 530 250" stroke="#596747" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="330" cy="210" r="14" fill="#B47A45"/>
+  <circle cx="470" cy="295" r="18" fill="#596747" fill-opacity="0.45"/>
+  <text x="400" y="362" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#252820" letter-spacing="3">KRIYA &amp; UMKM LOKAL</text>
+</svg>

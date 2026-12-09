@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#E8ECE0"/>
+  <circle cx="590" cy="145" r="56" fill="#B47A45" fill-opacity="0.7"/>
+  <path d="M0 390 L220 205 L410 350 L565 180 L800 390 L800 540 L0 540 Z" fill="#596747"/>
+  <path d="M0 430 Q260 350 510 420 T800 390 L800 540 L0 540 Z" fill="#3D4730" fill-opacity="0.75"/>
+  <text x="400" y="482" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#F5F0E5" letter-spacing="3">DESTINASI WISATA</text>
+</svg>
