@@ -40,7 +40,7 @@
                 <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     @csrf
                     @method('PUT')
-                    <input type="text" name="name" value="{{ $category->name }}" required class="sm:col-span-4 input-heritage text-sm">
+                    <input type="text" name="name" value="{{ $category->name }}" required class="sm:col-span-3 input-heritage text-sm" placeholder="Nama kategori">
                     <select name="type" class="sm:col-span-3 input-heritage text-sm">
                         <option value="umkm" @selected($category->type === 'umkm')>UMKM</option>
                         <option value="culinary" @selected($category->type === 'culinary')>Kuliner</option>
@@ -48,21 +48,20 @@
                         <option value="creative" @selected($category->type === 'creative')>Ekonomi Kreatif</option>
                         <option value="hidden_gem" @selected($category->type === 'hidden_gem')>Hidden Gem</option>
                     </select>
+                    <input type="text" name="icon" value="{{ $category->icon }}" placeholder="Ikon Lucide" class="sm:col-span-2 input-heritage text-sm">
                     <label class="sm:col-span-2 inline-flex items-center gap-1.5 text-xs">
                         <input type="checkbox" name="is_active" value="1" @checked($category->is_active)>
                         Aktif ({{ $category->businesses_count }})
                     </label>
-                    <div class="sm:col-span-3 flex justify-end gap-2">
+                    <div class="sm:col-span-2 flex justify-end gap-2">
                         <button type="submit" class="btn-outline text-xs py-2 px-3">Simpan</button>
                     </div>
                 </form>
-                @if($category->businesses_count === 0)
-                    <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="Hapus kategori {{ $category->name }}?">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-xs font-semibold text-red-700 hover:underline">Hapus Kategori</button>
-                    </form>
-                @endif
+                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm="{{ $category->businesses_count > 0 ? "Kategori {$category->name} memiliki {$category->businesses_count} usaha. Menghapusnya akan memindahkan usaha tersebut ke kategori lain. Lanjutkan?" : "Hapus kategori {$category->name}?" }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-xs font-semibold text-red-700 hover:underline">Hapus Kategori</button>
+                </form>
             </div>
         @endforeach
     </div>

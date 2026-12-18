@@ -2,7 +2,7 @@
 
 @section('title', 'Promosi & Transaksi | Admin RANUSA')
 @section('page_title', 'Promosi Aktif & Riwayat Transaksi')
-@section('page_subtitle', 'Pantau transaksi Midtrans QRIS dan transaksi Payment Simulation secara terpisah.')
+@section('page_subtitle', 'Pantau promosi aktif, filter riwayat transaksi berdasarkan tanggal, dan konfirmasi pembayaran QRIS.')
 
 @section('header_actions')
     <form method="POST" action="{{ route('admin.promotions.expire-check') }}">
@@ -16,20 +16,24 @@
     @if(($waitingVerificationCount ?? 0) > 0)
         <div class="rounded-xl border border-gold/50 bg-gold-soft p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-sm text-ink">
-                <strong class="text-gold-dark">{{ $waitingVerificationCount }} pembayaran QRIS DBI TECH</strong> menunggu verifikasi Admin setelah bukti bayar diunggah.
+                <strong class="text-gold-dark">{{ $waitingVerificationCount }} pembayaran QRIS</strong> menunggu verifikasi Admin setelah bukti bayar diunggah.
             </div>
-            <a href="{{ route('admin.promotions.index', ['gateway' => 'qris_manual']) }}" class="btn-primary text-xs py-2 px-3.5">Filter Antrean QRIS DBI TECH</a>
         </div>
     @endif
 
-    <form method="GET" action="{{ route('admin.promotions.index') }}" class="heritage-card p-4 flex flex-wrap gap-3 items-center">
-        <select name="gateway" class="input-heritage max-w-xs">
-            <option value="">Semua Sumber Pembayaran</option>
-            <option value="midtrans" @selected($gatewayFilter === 'midtrans')>Midtrans QRIS Resmi</option>
-            <option value="qris_manual" @selected($gatewayFilter === 'qris_manual')>QRIS DBI TECH (Verifikasi Admin)</option>
-            <option value="simulation" @selected($gatewayFilter === 'simulation')>Mode Simulasi Kompetisi</option>
-        </select>
-        <button type="submit" class="btn-primary text-sm">Filter Transaksi</button>
+    <form method="GET" action="{{ route('admin.promotions.index') }}" class="heritage-card p-4 flex flex-wrap gap-3 items-end">
+        <div>
+            <label for="date_from" class="block text-xs font-semibold text-ink mb-1">Dari Tanggal</label>
+            <input id="date_from" type="date" name="date_from" value="{{ $dateFrom }}" class="input-heritage text-sm">
+        </div>
+        <div>
+            <label for="date_to" class="block text-xs font-semibold text-ink mb-1">Sampai Tanggal</label>
+            <input id="date_to" type="date" name="date_to" value="{{ $dateTo }}" class="input-heritage text-sm">
+        </div>
+        <button type="submit" class="btn-primary text-sm">Filter Tanggal</button>
+        @if($dateFrom || $dateTo)
+            <a href="{{ route('admin.promotions.index') }}" class="btn-outline text-sm">Reset</a>
+        @endif
     </form>
 
     <section class="heritage-card overflow-x-auto">
@@ -39,31 +43,29 @@
         <table class="w-full text-left text-sm">
             <thead class="bg-cream-soft border-b border-border text-xs uppercase text-muted">
                 <tr>
-                    <th class="px-5 py-3">Order ID</th>
-                    <th class="px-5 py-3">Owner & Bisnis</th>
+                    <th class="px-5 py-3">Order ID &amp; Tanggal</th>
+                    <th class="px-5 py-3">Owner &amp; Bisnis</th>
                     <th class="px-5 py-3">Nominal</th>
-                    <th class="px-5 py-3">Sumber</th>
-                    <th class="px-5 py-3">Status & Verifikasi</th>
+                    <th class="px-5 py-3">Status &amp; Verifikasi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-border">
                 @forelse($transactions as $tx)
                     <tr>
-                        <td class="px-5 py-3.5 font-mono text-xs">{{ $tx->order_id }}</td>
-                        <td class="px-5 py-3.5">{{ $tx->user?->name }}<br><span class="text-xs text-muted">{{ $tx->business?->name }}</span></td>
+                        <td class="px-5 py-3.5">
+                            <span class="font-mono text-xs block">{{ $tx->order_id }}</span>
+                            <span class="text-[11px] text-muted">{{ $tx->created_at->translatedFormat('d M Y H:i') }}</span>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            {{ $tx->user?->name ?? 'Pengguna dihapus' }}
+                            <br>
+                            <span class="text-xs text-muted">{{ $tx->business?->name ?? 'Usaha telah dihapus' }}</span>
+                        </td>
                         <td class="px-5 py-3.5 font-semibold">
                             {{ $tx->formattedAmount() }}
-                            @if(! empty($tx->payload_snapshot['unique_code']))
-                                <span class="block text-[11px] font-normal text-muted">Kode unik: +Rp{{ number_format((int) $tx->payload_snapshot['unique_code'], 0, ',', '.') }}</span>
-                            @endif
                             @if(! empty($tx->payload_snapshot['sender_name']))
                                 <span class="block text-[11px] font-normal text-muted">Pengirim: {{ $tx->payload_snapshot['sender_name'] }}</span>
                             @endif
-                        </td>
-                        <td class="px-5 py-3.5">
-                            <span class="px-2 py-0.5 rounded text-xs font-semibold {{ $tx->is_simulation ? 'bg-gold-soft text-gold-dark' : 'bg-olive-soft text-olive' }}">
-                                {{ $tx->gatewayLabel() }}
-                            </span>
                         </td>
                         <td class="px-5 py-3.5 space-y-2">
                             <span class="block font-medium">{{ $tx->statusLabel() }}</span>
@@ -87,7 +89,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-5 py-8 text-center text-muted">Belum ada transaksi.</td></tr>
+                    <tr><td colspan="4" class="px-5 py-8 text-center text-muted">Belum ada transaksi pada rentang tanggal ini.</td></tr>
                 @endforelse
             </tbody>
         </table>

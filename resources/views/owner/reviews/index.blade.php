@@ -16,7 +16,7 @@
             <article class="heritage-card p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <p class="text-xs font-semibold text-olive">{{ $review->business->name }}</p>
+                        <p class="text-xs font-semibold text-olive">{{ $review->business?->name ?? 'Usaha telah dihapus' }}</p>
                         <p class="font-semibold text-ink">{{ $review->user?->name ?? 'Pengunjung' }} &bull; <span class="text-gold">{{ $review->rating }}/5</span></p>
                     </div>
                     <span class="text-xs text-muted">{{ $review->created_at->translatedFormat('d M Y') }}</span>

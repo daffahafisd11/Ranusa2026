@@ -99,4 +99,26 @@ class SubmissionReviewBookmarkTest extends TestCase
         $this->actingAs($user)->post(route('businesses.bookmark.toggle', $business->slug))->assertSessionHas('success');
         $this->assertSame(0, Bookmark::query()->where('user_id', $user->id)->where('business_id', $business->id)->count());
     }
+
+    public function test_user_reviews_page_handles_soft_deleted_business_gracefully(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $user = User::factory()->user()->create();
+        $business = Business::factory()->for($owner, 'owner')->create(['name' => 'Warung Lama']);
+
+        $this->actingAs($user)->post(route('businesses.reviews.store', $business->slug), [
+            'rating' => 5,
+            'comment' => 'Ulasan sebelum usaha dihapus oleh pengelola atau admin.',
+        ])->assertSessionHas('success');
+
+        $business->delete();
+
+        $this->actingAs($user)->get(route('user.reviews.index'))
+            ->assertOk()
+            ->assertSee('Warung Lama')
+            ->assertSee('Usaha telah dihapus')
+            ->assertDontSee('Edit di Halaman Usaha');
+
+        $this->actingAs($owner)->get(route('owner.reviews.index'))->assertOk();
+    }
 }

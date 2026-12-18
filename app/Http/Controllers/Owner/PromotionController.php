@@ -34,12 +34,12 @@ class PromotionController extends Controller
             ->get();
 
         $promotions = $owner->promotions()
-            ->with(['business', 'package', 'transaction'])
+            ->with(['business' => fn ($q) => $q->withTrashed(), 'package', 'transaction'])
             ->latest()
             ->get();
 
         $transactions = $owner->transactions()
-            ->with(['business', 'package'])
+            ->with(['business' => fn ($q) => $q->withTrashed(), 'package'])
             ->latest()
             ->paginate(10);
 
@@ -97,16 +97,19 @@ class PromotionController extends Controller
     {
         $this->authorize('view', $transaction);
 
-        $transaction->load(['business', 'package', 'promotion', 'paymentNotifications']);
+        $transaction->load(['business' => fn ($q) => $q->withTrashed(), 'package', 'promotion', 'paymentNotifications']);
+
+        $businessName = $transaction->business?->name ?? 'Usaha dihapus';
+        $packageName = $transaction->package?->name ?? 'Paket Promosi';
 
         $rawWa = preg_replace('/\D+/', '', (string) SiteSetting::getValue('contact_whatsapp', '6289504005464'));
         if ($rawWa !== '' && str_starts_with($rawWa, '0')) {
             $rawWa = '62' . substr($rawWa, 1);
         }
-        $waText = "Halo Admin RANUSA, saya ingin mengonfirmasi pembayaran QRIS DBI TECH:\n"
+        $waText = "Halo Admin RANUSA, saya ingin mengonfirmasi pembayaran QRIS:\n"
             . "- Order ID: {$transaction->order_id}\n"
-            . "- Usaha: {$transaction->business->name}\n"
-            . "- Paket: {$transaction->package->name}\n"
+            . "- Usaha: {$businessName}\n"
+            . "- Paket: {$packageName}\n"
             . "- Nominal Exact: {$transaction->formattedAmount()}\n"
             . 'Mohon dibantu verifikasi aktivasi promosi. Terima kasih.';
         $adminWhatsappUrl = $rawWa !== '' ? 'https://wa.me/' . $rawWa . '?text=' . rawurlencode($waText) : null;

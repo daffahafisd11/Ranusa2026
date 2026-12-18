@@ -19,24 +19,25 @@ class PromotionController extends Controller
 
     public function index(Request $request): View
     {
-        $gatewayFilter = $request->query('gateway');
+        $dateFrom = $request->query('date_from');
+        $dateTo = $request->query('date_to');
 
         $promotions = Promotion::query()
-            ->with(['business', 'user', 'package'])
+            ->with(['business' => fn ($q) => $q->withTrashed(), 'user', 'package'])
             ->latest()
             ->take(20)
             ->get();
 
         $txQuery = Transaction::query()
-            ->with(['user', 'business', 'package'])
+            ->with(['user', 'business' => fn ($q) => $q->withTrashed(), 'package'])
             ->latest();
 
-        if ($gatewayFilter === 'midtrans') {
-            $txQuery->where('payment_gateway', Transaction::GATEWAY_MIDTRANS_QRIS);
-        } elseif ($gatewayFilter === 'qris_manual') {
-            $txQuery->where('payment_gateway', Transaction::GATEWAY_QRIS_MANUAL);
-        } elseif ($gatewayFilter === 'simulation') {
-            $txQuery->where('is_simulation', true);
+        if ($dateFrom) {
+            $txQuery->whereDate('created_at', '>=', $dateFrom);
+        }
+
+        if ($dateTo) {
+            $txQuery->whereDate('created_at', '<=', $dateTo);
         }
 
         $transactions = $txQuery->paginate(12)->withQueryString();
@@ -46,7 +47,14 @@ class PromotionController extends Controller
             ->where('status', Transaction::STATUS_WAITING_VERIFICATION)
             ->count();
 
-        return view('admin.promotions.index', compact('promotions', 'transactions', 'notifications', 'gatewayFilter', 'waitingVerificationCount'));
+        return view('admin.promotions.index', compact(
+            'promotions',
+            'transactions',
+            'notifications',
+            'dateFrom',
+            'dateTo',
+            'waitingVerificationCount'
+        ));
     }
 
     public function verifyTransaction(Request $request, Transaction $transaction): RedirectResponse

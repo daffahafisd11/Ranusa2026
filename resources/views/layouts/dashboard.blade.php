@@ -100,7 +100,7 @@
                     <i data-lucide="star" class="w-4 h-4"></i> Ulasan & Balasan
                 </a>
                 <a href="{{ route('owner.promotions.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium {{ request()->routeIs('owner.promotions.*') || request()->routeIs('owner.transactions.*') ? 'bg-olive text-white' : 'text-ink hover:bg-cream' }}">
-                    <i data-lucide="award" class="w-4 h-4"></i> Promosi & QRIS
+                    <i data-lucide="award" class="w-4 h-4"></i> Promosi
                 </a>
                 <a href="{{ route('owner.analytics.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium {{ request()->routeIs('owner.analytics.*') ? 'bg-olive text-white' : 'text-ink hover:bg-cream' }}">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analitik Performa

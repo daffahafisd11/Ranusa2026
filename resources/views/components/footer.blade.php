@@ -52,7 +52,7 @@
         </div>
 
         <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
-            <p>&copy; {{ date('Y') }} RANUSA. Seluruh hak cipta dilindungi.</p>
+            <p>&copy; RANUSA Team 2026. Seluruh hak cipta dilindungi.</p>
             <p>Identitas Visual: Modern Indonesian Heritage</p>
         </div>
     </div>

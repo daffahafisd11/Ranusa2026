@@ -17,10 +17,17 @@
             <article class="heritage-card p-6 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <a href="{{ route('businesses.show', $review->business->slug) }}" class="font-display text-lg font-bold text-ink hover:text-olive">
-                            {{ $review->business->name }}
-                        </a>
-                        <p class="text-xs text-muted">{{ $review->business->region?->name }} &bull; {{ $review->created_at->translatedFormat('d M Y') }}</p>
+                        @if($review->business && ! $review->business->trashed())
+                            <a href="{{ route('businesses.show', $review->business->slug) }}" class="font-display text-lg font-bold text-ink hover:text-olive">
+                                {{ $review->business->name }}
+                            </a>
+                            <p class="text-xs text-muted">{{ $review->business->region?->name }} &bull; {{ $review->created_at->translatedFormat('d M Y') }}</p>
+                        @else
+                            <span class="font-display text-lg font-bold text-muted">
+                                {{ $review->business?->name ?? 'Usaha Telah Dihapus' }}
+                            </span>
+                            <p class="text-xs text-muted">Usaha telah dihapus &bull; {{ $review->created_at->translatedFormat('d M Y') }}</p>
+                        @endif
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="px-2.5 py-1 rounded-md bg-cream text-xs font-bold text-ink">{{ $review->rating }}/5 Bintang</span>
@@ -41,7 +48,9 @@
                 @endif
 
                 <div class="pt-2 flex items-center justify-end gap-3">
-                    <a href="{{ route('businesses.show', $review->business->slug) }}#ulasan" class="text-xs font-semibold text-olive hover:underline">Edit di Halaman Usaha</a>
+                    @if($review->business && ! $review->business->trashed())
+                        <a href="{{ route('businesses.show', $review->business->slug) }}#ulasan" class="text-xs font-semibold text-olive hover:underline">Edit di Halaman Usaha</a>
+                    @endif
                     <form method="POST" action="{{ route('reviews.destroy', $review) }}" data-confirm="Hapus ulasan ini secara permanen?">
                         @csrf
                         @method('DELETE')

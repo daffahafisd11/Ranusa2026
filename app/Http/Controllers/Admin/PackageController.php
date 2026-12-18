@@ -13,7 +13,11 @@ class PackageController extends Controller
 {
     public function index(): View
     {
-        $packages = PromotionPackage::query()->orderBy('sort_order')->orderBy('price')->get();
+        $packages = PromotionPackage::query()
+            ->withCount(['transactions', 'promotions'])
+            ->orderBy('sort_order')
+            ->orderBy('price')
+            ->get();
 
         return view('admin.packages.index', compact('packages'));
     }
@@ -86,8 +90,8 @@ class PackageController extends Controller
 
     public function destroy(PromotionPackage $package): RedirectResponse
     {
-        if ($package->transactions()->exists()) {
-            return back()->with('error', 'Paket yang sudah memiliki transaksi tidak dapat dihapus. Nonaktifkan saja paket ini.');
+        if ($package->transactions()->exists() || $package->promotions()->exists()) {
+            return back()->with('error', 'Paket yang sudah memiliki transaksi atau promosi tidak dapat dihapus. Nonaktifkan saja paket ini.');
         }
 
         $package->delete();

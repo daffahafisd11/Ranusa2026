@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Business;
 use App\Models\Region;
+use App\Models\Submission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -72,8 +75,23 @@ class RegionController extends Controller
 
     public function destroy(Region $region): RedirectResponse
     {
-        if ($region->businesses()->exists()) {
-            return back()->with('error', 'Wilayah masih memiliki bisnis terdaftar.');
+        $hasRelations = Business::withTrashed()->where('region_id', $region->id)->exists()
+            || Submission::withTrashed()->where('region_id', $region->id)->exists();
+
+        if ($hasRelations) {
+            $fallback = Region::query()->where('id', '!=', $region->id)->orderBy('id')->first();
+            if (! $fallback) {
+                return back()->with('error', 'Tidak dapat menghapus satu-satunya wilayah yang masih memiliki bisnis/pengajuan.');
+            }
+
+            $deletedName = $region->name;
+            DB::transaction(function () use ($region, $fallback) {
+                Business::withTrashed()->where('region_id', $region->id)->update(['region_id' => $fallback->id]);
+                Submission::withTrashed()->where('region_id', $region->id)->update(['region_id' => $fallback->id]);
+                $region->delete();
+            });
+
+            return back()->with('success', "Wilayah {$deletedName} dihapus dan data terkait dipindahkan ke {$fallback->name}.");
         }
 
         $region->delete();

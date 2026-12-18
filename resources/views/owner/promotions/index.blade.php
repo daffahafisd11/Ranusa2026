@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Promosi & Paket Premium | RANUSA')
-@section('page_title', 'Promosi & Paket Premium')
+@section('title', 'Promosi | RANUSA')
+@section('page_title', 'Promosi')
 @section('page_subtitle', 'Tingkatkan jangkauan usaha Anda dengan Homepage Spotlight, Badge Sponsored, dan Analitik Lanjutan.')
 
 @section('content')
@@ -21,12 +21,11 @@
 
         <div class="heritage-card p-6 space-y-3 border-gold/50 bg-gold-soft/30">
             <span class="px-2.5 py-1 rounded bg-gold text-white text-xs font-bold">PREMIUM PROMOTION</span>
-            <h2 class="font-display text-xl font-bold text-ink">Eksposur & Kampanye Terarah</h2>
+            <h2 class="font-display text-xl font-bold text-ink">Fitur Lebih Lengkap</h2>
             <ul class="text-sm text-ink/90 space-y-1.5 list-disc list-inside">
                 <li>Penempatan Homepage Spotlight dan Featured Badge (label Sponsored)</li>
                 <li>Banner kampanye promo, diskon, dan syarat ketentuan khusus</li>
                 <li>Analitik lanjutan: profil views, klik WhatsApp, dan klik lokasi</li>
-                <li>Pembayaran QRIS via Midtrans Sandbox atau Mode Simulasi Kompetisi</li>
             </ul>
         </div>
     </div>
@@ -73,27 +72,17 @@
                     </div>
 
                     <div>
-                        <label for="gateway" class="block text-sm font-semibold text-ink mb-1.5">Metode Pembayaran</label>
+                        <label for="gateway_display" class="block text-sm font-semibold text-ink mb-1.5">Metode Pembayaran</label>
                         @php
-                            $preferMidtransDefault = $midtransConfigured && $midtransIsProduction;
+                            $activeGateway = ($midtransConfigured && $midtransIsProduction) ? 'midtrans_qris' : 'qris_manual';
                         @endphp
-                        <select id="gateway" name="gateway" required class="input-heritage">
-                            <option value="qris_manual" @selected(! $preferMidtransDefault)>
-                                QRIS DBI TECH — Barcode Asli (Scan HP DANA / GoPay / OVO / M-Banking)
-                            </option>
-                            @if($midtransConfigured)
-                                <option value="midtrans_qris" @selected($preferMidtransDefault)>
-                                    Midtrans QRIS Otomatis ({{ $midtransIsProduction ? 'Production — Real-Time' : 'Sandbox — Khusus Simulator' }})
-                                </option>
-                            @endif
-                            <option value="simulation">Payment Simulation QRIS (Demo Lokal)</option>
-                        </select>
+                        <input type="hidden" name="gateway" value="{{ $activeGateway }}">
+                        <div id="gateway_display" class="input-heritage bg-cream-soft flex items-center justify-between font-semibold text-ink">
+                            <span>QRIS</span>
+                            <span class="text-xs font-medium text-olive">Sesuai Nominal Paket</span>
+                        </div>
                         <p class="mt-1.5 text-xs text-muted">
-                            @if($preferMidtransDefault)
-                                <span class="text-olive font-medium">Mode Midtrans Production aktif: QRIS otomatis terverifikasi real-time.</span>
-                            @else
-                                Bawaan memakai <strong>QRIS DBI TECH (barcode asli)</strong> sesuai nominal exact paket agar langsung bisa discan pakai HP asli (lalu dikonfirmasi Admin lewat `/admin/promosi` atau WA <code>089504005464</code>).
-                            @endif
+                            Pembayaran menggunakan barcode QRIS resmi sesuai nominal exact paket yang dipilih.
                         </p>
                     </div>
 
@@ -129,8 +118,13 @@
                     @foreach($promotions as $promo)
                         <div class="py-3 flex items-center justify-between gap-3 text-sm">
                             <div>
-                                <p class="font-semibold text-ink">{{ $promo->business->name }}</p>
-                                <p class="text-xs text-muted">{{ $promo->package->name }} &bull; Sisa {{ $promo->remainingDays() }} hari</p>
+                                <p class="font-semibold text-ink">
+                                    {{ $promo->business?->name ?? 'Usaha telah dihapus' }}
+                                    @if($promo->business?->trashed())
+                                        <span class="text-[11px] font-normal text-muted">(Usaha dihapus)</span>
+                                    @endif
+                                </p>
+                                <p class="text-xs text-muted">{{ $promo->package?->name ?? 'Paket Promosi' }} &bull; Sisa {{ $promo->remainingDays() }} hari</p>
                             </div>
                             <span class="px-2.5 py-1 rounded bg-olive-soft text-olive text-xs font-semibold uppercase">{{ $promo->status }}</span>
                         </div>

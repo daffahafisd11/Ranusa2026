@@ -92,6 +92,9 @@ class BusinessController extends Controller
 
             case 'approve_delete':
                 $name = $business->name;
+                $business->promotions()
+                    ->where('status', \App\Models\Promotion::STATUS_ACTIVE)
+                    ->update(['status' => \App\Models\Promotion::STATUS_CANCELLED]);
                 $business->delete();
 
                 return redirect()->route('admin.businesses.index')->with('success', "Bisnis {$name} telah dihapus secara resmi.");

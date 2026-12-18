@@ -42,7 +42,7 @@
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
                 <dt class="text-xs text-muted">Usaha Dipromosikan</dt>
-                <dd class="font-semibold text-ink mt-0.5">{{ $transaction->business->name }}</dd>
+                <dd class="font-semibold text-ink mt-0.5">{{ $transaction->business?->name ?? 'Usaha telah dihapus' }}</dd>
             </div>
             <div>
                 <dt class="text-xs text-muted">Paket Promosi</dt>
@@ -260,7 +260,9 @@
                     Masa berlaku: {{ $transaction->promotion->starts_at?->translatedFormat('d M Y') }} s/d {{ $transaction->promotion->ends_at?->translatedFormat('d M Y') }}.
                 </p>
                 <div class="flex flex-wrap gap-2 pt-1 print:hidden">
-                    <a href="{{ route('businesses.show', $transaction->business->slug) }}" class="btn-primary text-xs py-2">Lihat Badge Sponsored di Halaman Bisnis</a>
+                    @if($transaction->business && ! $transaction->business->trashed())
+                        <a href="{{ route('businesses.show', $transaction->business->slug) }}" class="btn-primary text-xs py-2">Lihat Badge Sponsored di Halaman Bisnis</a>
+                    @endif
                     <button type="button" onclick="window.print()" class="btn-outline text-xs py-2 bg-white">
                         <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                         Cetak / Simpan Bukti Lunas

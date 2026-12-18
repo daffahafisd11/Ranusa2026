@@ -199,7 +199,13 @@ class PromotionAndMidtransWebhookTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.promotions.index'))
             ->assertOk()
-            ->assertSee('pembayaran QRIS DBI TECH');
+            ->assertSee('pembayaran QRIS')
+            ->assertDontSee('Semua Sumber Pembayaran');
+
+        $this->actingAs($admin)->get(route('admin.promotions.index', [
+            'date_from' => now()->addDay()->toDateString(),
+            'date_to' => now()->addDays(2)->toDateString(),
+        ]))->assertOk()->assertSee('Belum ada transaksi pada rentang tanggal ini.');
 
         $this->actingAs($admin)->post(route('admin.transactions.verify', $transaction), [
             'decision' => 'approve',
@@ -283,5 +289,77 @@ class PromotionAndMidtransWebhookTest extends TestCase
             ->post(route('owner.transactions.refresh-midtrans', $midtransTx))
             ->assertRedirect()
             ->assertSessionHas('error');
+    }
+
+    public function test_admin_crud_and_soft_deleted_promoted_business_safety(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->owner()->create();
+        $cat1 = \App\Models\Category::factory()->create(['name' => 'Kategori Satu', 'icon' => 'utensils']);
+        $cat2 = \App\Models\Category::factory()->create(['name' => 'Kategori Dua']);
+        $reg1 = \App\Models\Region::factory()->create(['name' => 'Wilayah Satu']);
+        $reg2 = \App\Models\Region::factory()->create(['name' => 'Wilayah Dua']);
+
+        // Update category without icon and with is_active unchecked
+        $this->actingAs($admin)->put(route('admin.categories.update', $cat1), [
+            'name' => 'Kategori Satu Revisi',
+            'type' => 'culinary',
+        ])->assertSessionHas('success');
+
+        $cat1->refresh();
+        $this->assertSame('utensils', $cat1->icon);
+        $this->assertFalse($cat1->is_active);
+
+        // Business attached to cat1 & reg1
+        $business = Business::factory()->for($owner, 'owner')->create([
+            'category_id' => $cat1->id,
+            'region_id' => $reg1->id,
+            'status' => Business::STATUS_APPROVED,
+        ]);
+
+        // Deleting category & region with existing business reassigns and succeeds
+        $this->actingAs($admin)->delete(route('admin.categories.destroy', $cat1))->assertSessionHas('success');
+        $this->assertDatabaseMissing('categories', ['id' => $cat1->id]);
+
+        $this->actingAs($admin)->delete(route('admin.regions.destroy', $reg1))->assertSessionHas('success');
+        $this->assertDatabaseMissing('regions', ['id' => $reg1->id]);
+
+        $business->refresh();
+        $this->assertSame($cat2->id, $business->category_id);
+        $this->assertSame($reg2->id, $business->region_id);
+
+        // Deleting an unused promotion package succeeds
+        $unusedPkg = PromotionPackage::factory()->create(['name' => 'Paket Hapus']);
+        $this->actingAs($admin)->get(route('admin.packages.index'))
+            ->assertOk()
+            ->assertSee('Hapus Paket');
+        $this->actingAs($admin)->delete(route('admin.packages.destroy', $unusedPkg))->assertSessionHas('success');
+        $this->assertDatabaseMissing('promotion_packages', ['id' => $unusedPkg->id]);
+
+        // Soft-deleting a promoted business does not crash owner promotions or transaction pages
+        $pkg = PromotionPackage::factory()->create();
+        $tx = Transaction::query()->create([
+            'order_id' => 'RANUSA-DELBIZ-01',
+            'user_id' => $owner->id,
+            'business_id' => $business->id,
+            'promotion_package_id' => $pkg->id,
+            'amount' => $pkg->price,
+            'payment_gateway' => Transaction::GATEWAY_QRIS_MANUAL,
+            'is_simulation' => false,
+            'payment_method' => 'qris',
+            'status' => Transaction::STATUS_PAID,
+            'paid_at' => now(),
+        ]);
+        app(PromotionPaymentService::class)->activatePromotionFromTransaction($tx);
+        $business->delete();
+
+        $this->actingAs($owner)->get(route('owner.promotions.index'))
+            ->assertOk()
+            ->assertSee('Promosi')
+            ->assertSee($business->name)
+            ->assertSee('QRIS');
+
+        $this->actingAs($owner)->get(route('owner.transactions.show', $tx))->assertOk();
+        $this->get('/')->assertOk()->assertSee('RANUSA Team 2026');
     }
 }

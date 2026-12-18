@@ -27,7 +27,7 @@ class ReviewPolicy
 
     public function reply(User $user, Review $review): bool
     {
-        return $user->isAdmin() || ($user->isOwner() && $review->business->user_id === $user->id);
+        return $user->isAdmin() || ($user->isOwner() && $review->business?->user_id === $user->id);
     }
 
     public function moderate(User $user, Review $review): bool

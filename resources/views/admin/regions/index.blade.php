@@ -60,13 +60,11 @@
                         <button type="submit" class="btn-outline text-xs py-2 px-3">Simpan</button>
                     </div>
                 </form>
-                @if($region->businesses_count === 0)
-                    <form method="POST" action="{{ route('admin.regions.destroy', $region) }}" data-confirm="Hapus wilayah {{ $region->name }}?">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-xs font-semibold text-red-700 hover:underline">Hapus Wilayah</button>
-                    </form>
-                @endif
+                <form method="POST" action="{{ route('admin.regions.destroy', $region) }}" data-confirm="{{ $region->businesses_count > 0 ? "Wilayah {$region->name} memiliki {$region->businesses_count} usaha. Menghapusnya akan memindahkan usaha tersebut ke wilayah lain. Lanjutkan?" : "Hapus wilayah {$region->name}?" }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-xs font-semibold text-red-700 hover:underline">Hapus Wilayah</button>
+                </form>
             </div>
         @endforeach
     </div>

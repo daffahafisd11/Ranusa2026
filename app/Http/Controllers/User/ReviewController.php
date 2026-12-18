@@ -15,7 +15,7 @@ class ReviewController extends Controller
     {
         $reviews = $request->user()
             ->reviews()
-            ->with(['business.region', 'reply.user'])
+            ->with(['business' => fn ($q) => $q->withTrashed()->with('region'), 'reply.user'])
             ->latest()
             ->paginate(10);
 
@@ -77,7 +77,7 @@ class ReviewController extends Controller
         ]);
 
         $review->update($validated);
-        $review->business->recalculateRating();
+        $review->business?->recalculateRating();
 
         return back()->with('success', 'Ulasan Anda berhasil diperbarui.');
     }
@@ -88,7 +88,7 @@ class ReviewController extends Controller
 
         $business = $review->business;
         $review->forceDelete();
-        $business->recalculateRating();
+        $business?->recalculateRating();
 
         return back()->with('success', 'Ulasan Anda telah dihapus.');
     }
